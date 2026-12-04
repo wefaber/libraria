@@ -15,7 +15,11 @@ const LOCAL_STORAGE_KEY = "libraria-theme-tokens";
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setTheme] = useState<ThemeTokens>(() => {
     try {
-      const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
+      // Durante el prerender no hay localStorage: el HTML sale con el tema por defecto.
+      const stored =
+        typeof localStorage === "undefined"
+          ? null
+          : localStorage.getItem(LOCAL_STORAGE_KEY);
       if (stored) {
         // Deep merge or validate parsed config to ensure it matches the full ThemeTokens structure
         const parsed = JSON.parse(stored);

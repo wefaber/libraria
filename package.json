@@ -3,10 +3,10 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Visual component builder with theme engine — manual-first, AI-assisted.",
+  "description": "Visual component builder with theme engine \u00e2\u20ac\u201d manual-first, AI-assisted.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && bun scripts/prerender.ts",
     "preview": "vite preview",
     "test": "vitest",
     "lint": "oxlint",

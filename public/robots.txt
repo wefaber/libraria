@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://libraria.wefaber.net/sitemap.xml

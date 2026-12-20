@@ -1,75 +1,108 @@
 # Libraria
 
-A visual component builder with a generic theme engine.
+Component workbench for the WeFaber kit: a live catalog of `@wefaber/ui` on top of the `@wefaber/tokens` themes, where you can edit props, try variations, mark a part for an AI reference, copy a TSX snippet for a PoC and see which components are in the kit and which are still missing.
 
-Libraria is a browser-based tool for designing UI components on top of a fully configurable design-token theme. The workflow is manual-first: you tune colors, typography, radii, spacing, animation, and glass transparency in a live left-hand panel while the component renders instantly on a dot-grid preview — then export the result as a theme or component CSS.
+Built on the house design system: tokens only, `@wefaber/ui` primitives, RuneIcons, left index divided into sections, autosave on every change. No navy glass, no own theme engine.
 
-The interface is built around a navy "liquid glass" aesthetic: translucent, blurred glass surfaces floating over a near-black navy canvas, with a single cyan accent. AI-assisted editing is part of the project's design (documented in `docs/libraria-project-brief.md`); the current build ships the manual-first workflow with an AI-mode toggle in the top bar.
+## What it does
 
-## Features
+- **Kit catalog, driven by metadata** — reads `@wefaber/ui/registry` (`*.meta.tsx`): every component that ships a meta appears with its description, parts, prop controls, ready-made examples and a renderer. Kit components without a meta yet (`Textarea`, `Tile`, `Dialog`, `Dock`, `SectionTransition`, `BackToTop` in 0.6.1) get a local ficha in `src/catalog/extras.tsx`, so every kit export can be opened. When a newer `@wefaber/ui` adds metas (the charts in 0.7.0), they show up without code changes; the group map already knows their names.
+- **Workbench per component** — live preview with measured px/rem size, variations (`meta.examples`), parts row (`data-part` highlighting in the preview), TSX sample for the PoC with copy + `Reintentar` on failure, and a props inspector generated from `meta.props` (`select`, `boolean`, `text`, `number`).
+- **Brechas** — the org audit, in-app: the kit components with a kit meta vs a local ficha, plus the reusable components found in project repos that are not in `@wefaber/ui` yet, filtered by priority with the proposed API (`src/data/gaps.ts`). The full report is [docs/auditoria-kit-2026-12-20.md](docs/auditoria-kit-2026-12-20.md).
+- **Temas** — switch between the four `@wefaber/tokens` themes (`azul` JobIt, `forest` WePanel, `teal` LearnIt, `vault` MindVault) and the modes each supports; role color swatches and a copyable token stylesheet. The selected theme drives the preview live.
+- **Autosave** — the workspace (section, component, theme, mode, props per component, active variation) is saved to `localStorage` with a 400 ms debounce; the top bar shows `Guardando…` / `Guardado` or the error with `Reintentar`. Nothing has a Guardar button.
+- **Left index / mobile nav** — one section at a time (`Componentes`, `Brechas`, `Temas`); on desktop a fixed left index also lists the catalog by group with a search field, on phones the sections are chips plus a component picker.
 
-- **Generic theme engine** — design tokens are modeled as typed `ThemeTokens` (colors, typography scale, radii, spacing, animation durations/easings, glass transparency) that are independent of any specific design system.
-- **Live theming** — the theme is applied to the document as CSS custom properties in real time, so every component, panel, and surface re-skins instantly as you edit.
-- **Theme persistence** — tokens are saved to `localStorage` and deep-merged on load, so a session survives a refresh; a reset button restores the default navy theme.
-- **Color configuration** — color pickers for every token group: background, text, accent, borders, and semantic colors (error, success, warning).
-- **Typography configuration** — per-role editing of the type scale (10 roles from Display Hero to Micro), with Plus Jakarta Sans for display/body and JetBrains Mono for code.
-- **Glass transparency slider** — a single control maps 0–100% transparency to live opacity, blur, and saturation values, updating the glass surfaces (and the dialog preview) immediately.
-- **Per-component configuration** — select a component and edit its properties: label text, variant, size, border radius, and disabled state where supported.
-- **Live preview** — the selected component renders centered on a dot-grid canvas inside a glass card, with a real-time px/rem size indicator driven by a `ResizeObserver`.
-- **12 base components** — Button (motion-animated, 4 variants, 3 sizes, 4 radii), Input, Card, Badge, Avatar, Accordion, Tabs, Dialog, Form, Sidebar, Header, and Footer, all styled exclusively from theme tokens.
-- **Export** — the export menu writes the theme to the clipboard as portable JSON, generates a Tailwind CSS v4 `@theme` block, and provides component-specific CSS built from the current tokens.
-- **Motion micro-interactions** — spring-based hover/tap feedback on interactive components, honoring the theme's `reducedMotion` token.
+## Stack
 
-## Tech stack
+| Layer         | Technology                                                                                                                                  |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Runtime       | Bun                                                                                                                                         |
+| Language      | TypeScript (strict), React 19, Vite                                                                                                         |
+| Design system | [`@wefaber/ui`](https://www.npmjs.com/package/@wefaber/ui) 0.6.1 + [`@wefaber/tokens`](https://www.npmjs.com/package/@wefaber/tokens) 0.2.5 |
+| Styling       | Tailwind CSS v4 (`@source` on `@wefaber/ui`, token roles from `@wefaber/tokens/theme.css`)                                                  |
+| Icons         | `runeicons-react`                                                                                                                           |
+| Motion        | `motion` (`LazyMotion` + `MotionConfig reducedMotion="user"`; `SectionTransition`)                                                          |
+| Lint / format | `oxlint`, `oxfmt`                                                                                                                           |
+| Testing       | Vitest (`src/lib/*.test.ts`)                                                                                                                |
+| Gate          | `@wefaber/audit` (`audit` — AI slop + code quality scores)                                                                                  |
 
-| Layer | Technology |
-|-------|------------|
-| Runtime | Bun |
-| Language | TypeScript (strict) |
-| Frontend | React 19, Vite |
-| Styling | Tailwind CSS v4 (`@theme` tokens in CSS) |
-| Animation | Motion (motion/react) |
-| Icons | lucide-react |
-| Lint / format | oxlint, oxfmt |
-| Testing | Vitest (script wired up; no test files yet) |
-
-## Getting started
-
-Prerequisites: [Bun](https://bun.sh).
+## Scripts
 
 ```bash
 bun install
-bun dev            # Vite dev server
+bun run dev            # Vite dev server
+bun run build          # tsc -b + vite build + prerender (scripts/prerender.ts)
+bun run preview        # serve dist/
+bun run test           # vitest run
+bun run typecheck      # tsc --noEmit
+bun run lint           # oxlint
+bun run format         # oxfmt
+bun run format:check   # oxfmt --check src
+bun run audit          # audit . --max-issues 0 --max-slop 15
+bun run check          # typecheck + lint + format:check + test + audit
 ```
 
-### Useful scripts
-
-```bash
-bun run build      # tsc -b && vite build (typecheck + production build)
-bun run preview    # preview the production build
-bun run lint       # oxlint
-bun run format     # oxfmt
-bun test           # vitest (test runner configured)
-```
+`bun run build` prerenders the app into `dist/index.html` (crawlers that run no JavaScript get the real page). The SSR pass loads `@wefaber/ui` TypeScript source, so `vite.config.ts` asks esbuild for the automatic JSX runtime; `vitest.config.ts` is separate because tests run in Node and must not load the dev-only `@wefaber/annotate` plugin.
 
 ## Project structure
 
 ```
 src/
-  lib/theme/
-    types.ts          # ThemeTokens type + DEFAULT_THEME tokens
-    ThemeContext.tsx  # theme state, deep-merge updates, localStorage persistence
-    utils.ts          # theme -> CSS vars / Tailwind v4 / JSON / component CSS
+  App.tsx                     # LazyMotion + MotionConfig around AppShell
+  index.css                   # Tailwind, azul theme default, @source @wefaber/ui, radius ladder
+  entry-server.tsx            # build-time render() for the prerender script
   components/
-    layout/           # TopBar (AI-mode toggle, export menu, reset) and BottomBar (component selector)
-    panels/           # ColorConfig, TypographyConfig, GlassSlider, per-component config
-    preview/          # ComponentPreview (dot grid, glass card, px/rem indicator)
-    base/             # Button
-  App.tsx             # workspace orchestrator: left config panel, right preview, bottom selector
+    AppShell.tsx              # workspace state, theme effect, top bar + index + section transition
+    TopBar.tsx                # brand + autosave indicator (Guardando… / Guardado / error)
+    NavIndex.tsx              # desktop left index: sections + searchable component catalog
+    MobileNav.tsx             # phone chips + component picker
+    ThemeSelect.tsx           # theme + mode picker
+    SelectField.tsx, Tag.tsx  # styled native select; non-interactive status tag
+  features/
+    ComponentesSection.tsx    # theme toolbar + workbench
+    BrechasSection.tsx        # gap report, "En el kit" vs "Fuera del kit"
+    BrechasParts.tsx          # kit list, candidates by priority, audit stats
+    TemasSection.tsx          # theme picker, role colors, token sheet
+    workbench/
+      Workbench.tsx           # header, preview, variations, parts, code, inspector
+      PreviewStage.tsx        # live render + measured size + part highlight
+      PropsPanel.tsx          # one row per meta prop
+      PropControl.tsx         # select / boolean / text / number controls
+      CodeBlock.tsx           # code sample + copy with error retry
+  catalog/extras.tsx          # local fichas for kit components without a meta
+  data/gaps.ts                # audit metadata + candidates (Brechas)
+  lib/
+    catalog.ts                # registry metas + extras, defaults, examples, search, groups
+    catalog-types.ts          # CatalogEntry shape
+    theme.ts                  # four token themes (raw CSS) + helpers
+    theme-runtime.ts          # applyTheme(): swap stylesheet + mode class
+    workspace.ts              # WorkspaceState, defaults, sanitize, load/save
+    use-workspace.ts          # state + debounced autosave + status/retry
+    use-element-size.ts       # ResizeObserver size of the preview
+    snippets.ts               # generic TSX snippet helpers
+    kit-snippets.ts           # per-component snippets for kit metas
+    styles.ts                 # shared class strings
+    clipboard.ts              # clipboard write with a readable error
 docs/
-  libraria-project-brief.md   # design brief: architecture, visual language, roadmap
+  README.md                   # docs index
+  auditoria-kit-2026-12-20.md # org component audit: kit vs projects vs candidates
+  libraria-project-brief.md   # original project brief (historic)
 ```
 
-## Status
+## Adding a component
 
-Early-stage (v0.1.0). The theme engine, configuration panels, live preview, and the 12 base components are implemented. The backend services described in the design brief (AI chat, npm publishing, prompt auditing) and the export-to-npm flow are not part of this repository yet. See `docs/libraria-project-brief.md` for the full roadmap.
+1. If it is in the kit with a `*.meta.tsx`, bump `@wefaber/ui` and it appears in the catalog from `@wefaber/ui/registry`.
+2. If the kit export has no meta yet, add a ficha to `src/catalog/extras.tsx` with `props`, `examples`, `render` and `snippet`, plus its group in `src/lib/catalog.ts`; remove it from `extras.tsx` once the kit ships the meta (ids already present in the registry are filtered out).
+3. For new kit components outside the known groups, add a name → group entry to `GROUPS` in `src/lib/catalog.ts`.
+
+## Done checklist
+
+- `bun run check` passes (typecheck, lint, format:check, tests, audit).
+- `audit` reports slop 0 and quality 0 issues on `src`.
+- Prerender still writes the page: `bun run build` ends with `prerendered: … KB`.
+- The screen works at 360 px and 1440 px, in the four themes and both modes, with keyboard and reduced motion.
+
+## License
+
+Private — WeFaber.

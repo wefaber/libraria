@@ -1,29 +1,37 @@
 {
   "name": "libraria",
+  "version": "0.2.0",
   "private": true,
-  "version": "0.1.0",
+  "description": "Libraria — WeFaber kit component workbench: live catalog, props, variations and TSX PoC snippets.",
   "type": "module",
-  "description": "Visual component builder with theme engine \u00e2\u20ac\u201d manual-first, AI-assisted.",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build && bun scripts/prerender.ts",
-    "preview": "vite preview",
-    "test": "vitest",
+    "dev": "bun --bun vite",
+    "build": "tsc -b && bun --bun vite build && bun scripts/prerender.ts",
+    "preview": "bun --bun vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
     "lint": "oxlint",
-    "format": "oxfmt"
+    "format": "oxfmt",
+    "format:check": "oxfmt --check src",
+    "audit": "audit . --max-issues 0 --max-slop 15",
+    "check": "bun run typecheck && bun run lint && bun run format:check && bun run test && bun run audit"
   },
   "dependencies": {
+    "@wefaber/tokens": "0.2.5",
+    "@wefaber/ui": "0.6.1",
+    "motion": "^14.1.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "motion": "^12.12.0",
-    "lucide-react": "^0.506.0"
+    "runeicons-react": "0.1.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.6",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
-    "oxlint": "^0.16.10",
+    "@wefaber/annotate": "^0.2.0",
+    "@wefaber/audit": "^0.1.1",
     "oxfmt": "^0.54.0",
+    "oxlint": "^0.16.10",
     "tailwindcss": "^4.1.6",
     "typescript": "~5.8.3",
     "vite": "^7.0.6",

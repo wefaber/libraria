@@ -1,5 +1,7 @@
 # Libraria — Project Brief
 
+> **Nota (2026-12-20):** brief histórico de la v0.1 (navy liquid glass, theme engine propio, Elysia). La v0.2.0 adoptó el estándar de la casa: `@wefaber/ui` 0.6.1 + `@wefaber/tokens` 0.2.5, RuneIcons, índice izquierdo por secciones y autosave. Lo vigente está en el [README](../README.md) y en la [auditoría del kit](auditoria-kit-2026-12-20.md); el resto de este archivo queda como antecedente.
+
 > Prompt autocontenido para LLM. Arquitectura, diseño, features y plan de construcción.
 
 ---
@@ -8,26 +10,26 @@
 
 **Nombre**: Libraria
 **Propósito**: Builder visual de componentes UI con theme engine genérico. Manual-first, AI-assisted opcional. Exporta componentes y themes como paquetes npm instalables con `bun`.
-**Audiencia**: Interna (equipo Eternum/Itica) → posiblemente pública después.
+**Audiencia**: Interna (equipo Eternum/WeFaber) → posiblemente pública después.
 **Mantenimiento**: En equipo. Documentación, configuraciones y código explícito son obligatorios.
 
 ---
 
 ## 2. Stack
 
-| Capa | Tecnología |
-|------|-----------|
-| Runtime | Bun (nunca npm) |
-| Lenguaje | TypeScript (strict) |
-| Frontend | React 19 + Vite |
-| Estilos | TailwindCSS v4 |
-| Animaciones | Motion.dev |
-| Backend | Elysia (para chat AI, npm publish, auditoría de prompts) |
-| Testing | Vitest |
-| CI/CD | GitHub Actions → self-hosted runner → VPS |
-| Deploy | Local dev → VPS (54.36.175.107), Nginx reverse proxy |
-| Package manager | Bun |
-| Formateo/Lint | oxFMT + oxlint + Husky |
+| Capa            | Tecnología                                               |
+| --------------- | -------------------------------------------------------- |
+| Runtime         | Bun (nunca npm)                                          |
+| Lenguaje        | TypeScript (strict)                                      |
+| Frontend        | React 19 + Vite                                          |
+| Estilos         | TailwindCSS v4                                           |
+| Animaciones     | Motion.dev                                               |
+| Backend         | Elysia (para chat AI, npm publish, auditoría de prompts) |
+| Testing         | Vitest                                                   |
+| CI/CD           | GitHub Actions → self-hosted runner → VPS                |
+| Deploy          | Local dev → VPS (54.36.175.107), Nginx reverse proxy     |
+| Package manager | Bun                                                      |
+| Formateo/Lint   | oxFMT + oxlint + Husky                                   |
 
 ---
 
@@ -38,6 +40,7 @@
 Fusión de dos sistemas:
 
 **Apple Liquid Glass** (del template `apple.md`):
+
 - `backdrop-filter: saturate(180%) blur(20px)` sobre fondos translúcidos
 - Superficies que flotan sobre el contenido
 - Transparencia configurable por accesibilidad
@@ -45,6 +48,7 @@ Fusión de dos sistemas:
 - Tipografía comprimida con tracking negativo
 
 **Linear Dark Precision** (del template `linear.app.md`):
+
 - Canvas near-black con contenido que emerge por luminancia
 - Bordes semi-transparentes blancos (`rgba(255,255,255,0.05)` a `0.08`)
 - Elevación por steps de opacidad de fondo, no por sombras
@@ -75,24 +79,25 @@ Warning:          #f59e0b
 ### 3.3 Tipografía
 
 **Display + Body**: Plus Jakarta Sans
+
 - Cargar desde Google Fonts: weights 300, 400, 500, 600, 700
 - Stack: `'Plus Jakarta Sans', system-ui, -apple-system, sans-serif`
 - Mono: `'JetBrains Mono', ui-monospace, monospace` (para código exportado)
 
 **Escala tipográfica** (hereda de Apple + Linear):
 
-| Rol | Size | Weight | Line Height | Letter Spacing |
-|-----|------|--------|-------------|----------------|
-| Display Hero | 56px | 600 | 1.07 | -0.28px |
-| Section Title | 40px | 600 | 1.10 | -0.02em |
-| Card Title | 24px | 600 | 1.20 | -0.01em |
-| Heading | 20px | 500 | 1.25 | normal |
-| Body Large | 18px | 400 | 1.60 | -0.01em |
-| Body | 16px | 400 | 1.50 | normal |
-| Body Medium | 16px | 500 | 1.50 | normal |
-| Caption | 14px | 400 | 1.43 | -0.01em |
-| Label | 12px | 500 | 1.40 | normal |
-| Micro | 11px | 400 | 1.40 | normal |
+| Rol           | Size | Weight | Line Height | Letter Spacing |
+| ------------- | ---- | ------ | ----------- | -------------- |
+| Display Hero  | 56px | 600    | 1.07        | -0.28px        |
+| Section Title | 40px | 600    | 1.10        | -0.02em        |
+| Card Title    | 24px | 600    | 1.20        | -0.01em        |
+| Heading       | 20px | 500    | 1.25        | normal         |
+| Body Large    | 18px | 400    | 1.60        | -0.01em        |
+| Body          | 16px | 400    | 1.50        | normal         |
+| Body Medium   | 16px | 500    | 1.50        | normal         |
+| Caption       | 14px | 400    | 1.43        | -0.01em        |
+| Label         | 12px | 500    | 1.40        | normal         |
+| Micro         | 11px | 400    | 1.40        | normal         |
 
 ### 3.4 Bordes y superficies
 
@@ -182,6 +187,7 @@ Dot Grid Pattern:
 ### 4.3 Secciones del panel izquierdo
 
 **Theme Config** (global):
+
 - Color palette (pickers para cada token)
 - Typography (familia, escala, weights)
 - Border radius scale
@@ -190,6 +196,7 @@ Dot Grid Pattern:
 - Glass transparency slider (accesibilidad)
 
 **Component Config** (por componente):
+
 - Variant selector
 - Content editor (labels, icons, children)
 - Behavior (hover, focus, active, disabled states)
@@ -224,28 +231,31 @@ El theme engine es completamente genérico — no está atado a ningún design s
 ```typescript
 interface ThemeTokens {
   colors: {
-    background: { deep: string; mid: string; elevated: string; glass: string }
-    text: { primary: string; secondary: string; muted: string; disabled: string }
-    accent: { primary: string; hover: string }
-    border: { subtle: string; standard: string; active: string }
-    semantic: { error: string; success: string; warning: string }
-  }
+    background: { deep: string; mid: string; elevated: string; glass: string };
+    text: { primary: string; secondary: string; muted: string; disabled: string };
+    accent: { primary: string; hover: string };
+    border: { subtle: string; standard: string; active: string };
+    semantic: { error: string; success: string; warning: string };
+  };
   typography: {
-    family: { display: string; body: string; mono: string }
-    scale: Record<string, { size: string; weight: number; lineHeight: number; letterSpacing: string }>
-  }
-  radii: Record<string, string>
-  spacing: Record<string, string>
+    family: { display: string; body: string; mono: string };
+    scale: Record<
+      string,
+      { size: string; weight: number; lineHeight: number; letterSpacing: string }
+    >;
+  };
+  radii: Record<string, string>;
+  spacing: Record<string, string>;
   animation: {
-    duration: { fast: string; normal: string; slow: string }
-    easing: { default: string; spring: string; bounce: string }
-    reducedMotion: boolean
-  }
+    duration: { fast: string; normal: string; slow: string };
+    easing: { default: string; spring: string; bounce: string };
+    reducedMotion: boolean;
+  };
   glass: {
-    transparency: number  // 0.0 a 1.0 (accesibilidad)
-    blur: string
-    saturation: string
-  }
+    transparency: number; // 0.0 a 1.0 (accesibilidad)
+    blur: string;
+    saturation: string;
+  };
 }
 ```
 
@@ -317,6 +327,7 @@ interface ThemeTokens {
 ## 9. Plan de Construcción
 
 ### Sprint 1 — Fundación
+
 - [P0] Inicializar proyecto: Bun + Vite + React 19 + TailwindCSS v4 + Motion.dev
 - [P0] Configurar oxFMT + oxlint + Husky + lint-staged
 - [P0] Setup GitHub repo + GitHub Actions (CI: build + lint + test)
@@ -325,6 +336,7 @@ interface ThemeTokens {
 - [P1] Glass surface components (panel, card, top bar)
 
 ### Sprint 2 — Configuración de Theme
+
 - [P0] Panel de color palette (color pickers para todos los tokens)
 - [P0] Panel de tipografía (familia, escala, weights)
 - [P1] Panel de border radius + spacing
@@ -333,6 +345,7 @@ interface ThemeTokens {
 - [P1] Persistencia de theme (localStorage → export)
 
 ### Sprint 3 — Componentes Base
+
 - [P0] Component selector UI (base + custom lists)
 - [P0] Button component con todas las variantes y estados
 - [P0] Input component con variantes
@@ -342,12 +355,14 @@ interface ThemeTokens {
 - [P2] Dialog, DropdownMenu, Tooltip
 
 ### Sprint 4 — Configuración por Componente
+
 - [P0] Component config panel (variants, content, behavior, states)
 - [P0] Live preview reactivity (cambios en config → preview instantáneo)
 - [P1] Dot grid con medidas (px/rem overlay)
 - [P1] Theme inheritance (componente hereda theme global)
 
 ### Sprint 5 — Componentes Complejos
+
 - [P0] Form component (composición de inputs + validación)
 - [P0] Sidebar component
 - [P1] Header + Footer components
@@ -355,6 +370,7 @@ interface ThemeTokens {
 - [P2] DataTable, Table
 
 ### Sprint 6 — Export System
+
 - [P0] Export componente individual (.tsx con tipos)
 - [P0] Export theme (CSS vars + Tailwind v4 config + Motion tokens + JSON)
 - [P1] Empaquetado npm (`package.json` generado, `bun publish`)
@@ -362,6 +378,7 @@ interface ThemeTokens {
 - [P2] Export batch (múltiples componentes)
 
 ### Sprint 7 — AI-Driven Zone
+
 - [P0] AI Mode toggle + chat UI
 - [P0] System prompt editor
 - [P0] Prompt auditor (agente secundario, bloqueo tras 3 intentos)
@@ -369,6 +386,7 @@ interface ThemeTokens {
 - [P1] Integración con preview (componente generado → tweakeo manual)
 
 ### Sprint 8 — Capturas, Custom Imports y Polish
+
 - [P0] Capturas estilo macOS (html2canvas)
 - [P0] Importar componentes shadcn existentes (parseo de source)
 - [P1] Subir archivo .tsx/.jsx custom
@@ -377,6 +395,7 @@ interface ThemeTokens {
 - [P2] Responsive design
 
 ### Sprint 9 — Deploy y Documentación
+
 - [P0] Deploy a VPS con Nginx + GitHub Actions
 - [P0] README + ARCHITECTURE.md + docs de uso
 - [P1] Certbot SSL

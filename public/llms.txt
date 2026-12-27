@@ -1,0 +1,11 @@
+# Libraria
+
+> Component workbench for the WeFaber kit: a live catalog of `@wefaber/ui` on top of the `@wefaber/tokens` themes, to edit props, try variations and copy a TSX snippet for a proof of concept.
+
+Canonical site: https://libraria.wefaber.net/
+
+## Links
+
+- [Full text](https://libraria.wefaber.net/llms-full.txt)
+- [Repository](https://github.com/wefaber/libraria)
+- Contact: hola@wefaber.net

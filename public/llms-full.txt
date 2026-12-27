@@ -1,0 +1,39 @@
+# Libraria
+
+> Component workbench for the WeFaber kit: a live catalog of `@wefaber/ui` on top of the `@wefaber/tokens` themes, to edit props, try variations and copy a TSX snippet for a proof of concept.
+
+Canonical site: https://libraria.wefaber.net/
+
+Built on the WeFaber house design system: tokens only, `@wefaber/ui` primitives, RuneIcons, a left index divided into sections, and autosave on every change.
+
+## Kit catalog
+
+The catalog reads `@wefaber/ui/registry`. Every component that ships metadata appears with its description, parts, prop controls, ready-made examples and a live renderer. Kit components that have no metadata yet get a local entry, so every kit export can be opened. When a newer version of the kit adds metadata, it shows up without code changes in Libraria.
+
+## Workbench per component
+
+Each component has a live preview with its measured size in pixels and rem, variations taken from the component's examples, a parts row that highlights each `data-part` in the preview, a TSX sample to copy into a proof of concept, and a props inspector with select, boolean, text and number controls generated from the component's metadata. A component or part can also be marked as a reference for an AI assistant.
+
+## Gaps (Brechas)
+
+An in-app view of the organisation's component audit: which kit components are described by the kit itself and which by a local entry, plus reusable components found in project repositories that are not in `@wefaber/ui` yet, filtered by priority with a proposed API.
+
+## Themes (Temas)
+
+Switch between the four `@wefaber/tokens` themes and the modes each one supports: `azul` (JobIt), `forest` (WePanel), `teal` (LearnIt) and `vault` (MindVault). The view shows the colour role swatches and a token stylesheet to copy. The selected theme drives the component preview live.
+
+## Autosave
+
+The workspace (section, component, theme, mode, props per component and active variation) is saved in the browser's local storage with a short delay. The top bar shows the saving state, or the error with a retry action. There is no save button.
+
+## Layout
+
+On desktop a fixed left index lists the sections (components, gaps, themes) and the catalog by group with a search field. On phones the sections are chips plus a component picker, one section at a time.
+
+## Stack
+
+Bun, TypeScript in strict mode, React 19, Vite, Tailwind CSS v4, `motion`, `runeicons-react`, oxlint, oxfmt and Vitest. The build prerenders the application into the HTML, so crawlers that do not run JavaScript read the page.
+
+## Contact
+
+Libraria is made by WeFaber, a software studio in Montevideo, Uruguay. Email: hola@wefaber.net.
